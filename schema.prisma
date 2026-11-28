@@ -1,0 +1,144 @@
+// Prisma schema for The Environmental Review
+// Single-portfolio research magazine + admin CMS.
+// Database: PostgreSQL (Neon in production, local Postgres or Neon in dev).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Auth ────────────────────────────────────────────────────────────────────
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+enum Role {
+  ADMIN
+}
+
+// ── Profile (singleton — the researcher) ─────────────────────────────────────
+// There is one row. The admin edits it through /admin/profile.
+model Profile {
+  id            String   @id @default(cuid())
+  name          String
+  title         String
+  tagline       String
+  issueLabel    String   @default("Issue 01")
+  summary       String
+  pullQuote     String
+  location      String
+  email         String
+  phone         String   @default("")
+  website       String
+  // JSON arrays kept flexible: [{label,url}] and [{name}]
+  socials       Json     @default("[]")
+  competencies  Json     @default("[]")
+  updatedAt     DateTime @updatedAt
+}
+
+// ── Education timeline ──────────────────────────────────────────────────────
+model EducationEntry {
+  id          String   @id @default(cuid())
+  institution String
+  degree      String
+  field       String
+  startYear   Int
+  endYear     Int?
+  detail      String   @default("")
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ── Research experience ─────────────────────────────────────────────────────
+model ResearchItem {
+  id          String   @id @default(cuid())
+  role        String
+  project     String
+  organization String
+  period      String
+  location    String   @default("")
+  description String
+  highlight   Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ── Publications ────────────────────────────────────────────────────────────
+model Publication {
+  id        String   @id @default(cuid())
+  title     String
+  authors   String
+  journal   String
+  year      Int
+  doi       String   @default("")
+  url       String   @default("")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ── Conferences ─────────────────────────────────────────────────────────────
+model Conference {
+  id        String   @id @default(cuid())
+  title     String
+  venue     String
+  year      Int
+  detail    String   @default("")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ── Certifications ──────────────────────────────────────────────────────────
+model Certification {
+  id        String   @id @default(cuid())
+  name      String
+  issuer    String
+  year      Int
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ── Skills ──────────────────────────────────────────────────────────────────
+model Skill {
+  id        String   @id @default(cuid())
+  category  String
+  name      String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ── Gallery ─────────────────────────────────────────────────────────────────
+model GalleryItem {
+  id        String   @id @default(cuid())
+  caption   String
+  imageUrl  String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ── Contact form submissions ────────────────────────────────────────────────
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String   @default("")
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
